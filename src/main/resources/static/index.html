@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>团队管理系统</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main id="loginPage">
+    <form id="loginForm" class="login-card">
+      <h1>团队管理系统</h1>
+      <p id="loginError" class="login-err hidden" role="alert"></p>
+      <div class="field">
+        <label for="username">账号</label>
+        <input id="username" name="username" autocomplete="username" required maxlength="50">
+      </div>
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+      </div>
+      <button class="btn" type="submit" disabled>登录</button>
+    </form>
+  </main>
+
+  <div id="app" class="hidden">
+    <aside id="sidebar">
+      <div class="brand"><span class="logo" aria-hidden="true">T</span>团队管理系统</div>
+      <nav id="nav" aria-label="主导航">
+        <a class="nav-item" href="#dashboard">仪表盘</a>
+        <a class="nav-item" href="#projects">项目管理</a>
+      </nav>
+      <div class="user-box">
+        <div class="name" id="userName"></div>
+        <div class="role" id="userRole"></div>
+        <button class="btn ghost sm" id="logout" type="button">退出登录</button>
+      </div>
+    </aside>
+    <main id="main">
+      <p id="notice" class="login-err hidden" role="alert"></p>
+      <div id="view" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <dialog id="editor" class="modal" aria-labelledby="editorTitle">
+    <form id="editorForm">
+      <div class="modal-head"><h3 id="editorTitle"></h3></div>
+      <div class="modal-body">
+        <div id="editorFields"></div>
+        <p id="editorError" class="modal-err hidden" role="alert"></p>
+      </div>
+      <div class="modal-foot">
+        <button id="cancelEdit" class="btn ghost" type="button">取消</button>
+        <button id="saveEdit" class="btn" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
