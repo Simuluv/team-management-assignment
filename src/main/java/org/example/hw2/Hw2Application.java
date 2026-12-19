@@ -5,7 +5,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-@MapperScan("org.example.hw2.Mapper")
+@MapperScan("org.example.hw2.mapper")
 public class Hw2Application {
 
     public static void main(String[] args) {

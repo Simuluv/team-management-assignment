@@ -1,4 +1,4 @@
-package org.example.hw2.Mapper;
+package org.example.hw2.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Select;

@@ -1,4 +1,4 @@
-package org.example.hw2.DTO;
+package org.example.hw2.dto;
 
 import lombok.Data;
 
