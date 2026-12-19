@@ -10,4 +10,11 @@ spring:
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        path: /
+        same-site: lax
