@@ -7,10 +7,10 @@ import org.example.hw2.common.PersonVO;
 import org.example.hw2.dto.StageCreateDTO;
 import org.example.hw2.entity.Project;
 import org.example.hw2.entity.Stage;
-import org.example.hw2.mapper.ProjectMapper;
 import org.example.hw2.mapper.StageMapper;
 import org.example.hw2.mapper.UserMapper;
 import org.example.hw2.service.StageService;
+import org.example.hw2.service.support.ProjectAccessChecker;
 import org.example.hw2.vo.StageVO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +23,7 @@ import java.util.UUID;
 public class StageServiceImpl implements StageService {
 
     private final StageMapper stageMapper;
-    private final ProjectMapper projectMapper;
+    private final ProjectAccessChecker projectAccessChecker;
     private final UserMapper userMapper;
 
     @Override
@@ -31,23 +31,7 @@ public class StageServiceImpl implements StageService {
     public StageVO createStage(CurrentUser currentUser, String projectId, StageCreateDTO dto) {
 
         // 项目存在？
-        Project project = projectMapper.selectByIdForUpdate(projectId);
-        if (project == null) {
-            throw new BusinessException(404, "项目不存在");
-        }
-
-        // 校验权限
-        boolean isAdmin = "admin".equals(currentUser.role());
-        boolean isProjectLeader = "teacher".equals(currentUser.role())
-                && currentUser.id().equals(project.getLeaderId());
-        if (!isAdmin && !isProjectLeader) {
-            throw new BusinessException(403, "无权为该项目创建阶段");
-        }
-
-        // 项目可被访问？
-        if (!"open".equals(project.getStatus())) {
-            throw new BusinessException(409, "项目已关闭");
-        }
+        Project project = projectAccessChecker.requireWritableProject(currentUser, projectId);
 
         // 校验阶段的各个属性
         if (!(dto.getName() instanceof String name)
@@ -64,7 +48,7 @@ public class StageServiceImpl implements StageService {
         }
 
         // 校验学生负责人信息
-        if (!dto.isLeaderProvider()) {
+        if (!dto.isLeaderProvided()) {
             throw new BusinessException(400, "缺少学生负责人字段");
         }
 
