@@ -9,4 +9,6 @@ public interface ProjectManageService {
     ProjectSummaryVO createProject(CurrentUser currentUser, ProjectCreateDTO dto);
 
     void updateProject(CurrentUser currentUser, String projectId, ProjectUpdateDTO dto);
+
+    void closeProject(CurrentUser currentUser, String projectId);
 }

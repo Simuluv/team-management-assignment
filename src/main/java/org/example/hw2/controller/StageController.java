@@ -31,4 +31,11 @@ public class StageController {
                             @RequestBody StageUpdateDTO dto) {
         stageService.updateStage(currentUser, stageId, dto);
     }
+
+    @PostMapping("/stages/{stageId}/close")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void closeStage(@RequestAttribute("currentUser") CurrentUser currentUser,
+                           @PathVariable String stageId) {
+        stageService.closeStage(currentUser, stageId);
+    }
 }

@@ -86,6 +86,37 @@ public class StageServiceImpl implements StageService {
         stageMapper.updateStage(stage);
     }
 
+    @Override
+    @Transactional
+    public void closeStage(CurrentUser currentUser, String stageId) {
+
+        // 查询并锁定阶段
+        Stage stage = stageMapper.selectByIdForUpdate(stageId);
+        if (stage == null) {
+            throw new BusinessException(404, "阶段不存在");
+        }
+
+        // 所属项目
+        Project projectForUpdate = projectAccessChecker.getProjectForUpdate(stage.getProjectId());
+
+        // 校验关闭权限
+        boolean isAdmin = "admin".equals(currentUser.role());
+        boolean isCreator = currentUser.id().equals(stage.getCreatedBy());
+        if (!projectAccessChecker.canManage(currentUser, projectForUpdate)
+                || !(isAdmin || isCreator)) {
+            throw new BusinessException(403, "无权关闭该阶段");
+        }
+
+        // 校验项目状态
+        projectAccessChecker.requireOpen(projectForUpdate);
+        if (!"open".equals(stage.getStatus())) {
+            throw new BusinessException(409, "阶段已关闭");
+        }
+
+        // 未关闭，则关闭
+        stageMapper.closeStage(stageId);
+    }
+
     private PersonVO verifyAndModify(Stage stage, StageCreateDTO dto) {
 
         // 校验阶段名称

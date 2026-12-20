@@ -59,6 +59,16 @@ public class ProjectManageServiceImpl implements ProjectManageService {
         projectMapper.updateById(project);
     }
 
+    @Override
+    @Transactional
+    public void closeProject(CurrentUser currentUser, String projectId) {
+        // 校验项目的各项状态
+        projectAccessChecker.requireWritableProject(currentUser, projectId);
+
+        // 把项目关掉
+        projectMapper.closeProject(projectId);
+    }
+
     private CurrentUser validateAndFillProject(CurrentUser currentUser,
                                                ProjectCreateDTO dto, Project project) {
 

@@ -19,4 +19,7 @@ public interface StageMapper extends BaseMapper<Stage> {
             WHERE id = #{id}
             """)
     int updateStage(Stage stage);
+
+    @Update("UPDATE stages SET status = 'closed' WHERE id = #{id}")
+    int closeStage(@Param("id") String id);
 }

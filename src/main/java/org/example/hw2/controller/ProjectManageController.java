@@ -31,4 +31,11 @@ public class ProjectManageController {
 
         projectManageService.updateProject(currentUser, projectId, dto);
     }
+
+    @PostMapping("/{projectId}/close")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void closeProject(@RequestAttribute("currentUser") CurrentUser currentUser,
+                             @PathVariable String projectId) {
+        projectManageService.closeProject(currentUser, projectId);
+    }
 }
