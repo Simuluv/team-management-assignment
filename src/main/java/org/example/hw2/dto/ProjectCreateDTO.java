@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class ProjectCreateDTO {
-    private String name;
-    private String description;
-    private String leaderId;
+    private Object name;
+    private Object description;
+    private Object leaderId;
 }
