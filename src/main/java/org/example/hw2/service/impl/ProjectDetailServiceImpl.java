@@ -23,7 +23,7 @@ import org.example.hw2.vo.TaskVO;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
-
+import org.example.hw2.service.PermissionService;
 import java.util.*;
 
 @Service
@@ -35,6 +35,7 @@ public class ProjectDetailServiceImpl implements ProjectDetailService {
     private final TaskAssigneeMapper taskAssigneeMapper;
     private final UserMapper userMapper;
     private final ObjectMapper objectMapper;
+    private final PermissionService permissionService;
     @Override
     @Transactional(readOnly = true)
     public ProjectDetailVO getProjectDetail(
@@ -43,6 +44,10 @@ public class ProjectDetailServiceImpl implements ProjectDetailService {
         Project project = projectMapper.selectById(projectId);
         if (project == null) {
             throw new BusinessException(404, "项目不存在");
+        }
+        if (!permissionService.canViewProject(
+                user, project.getId())) {
+            throw new BusinessException(403, "无权查看该项目");
         }
         List<Stage> stages = stageMapper.selectList(Wrappers.<Stage>lambdaQuery().eq(Stage::getProjectId, project.getId()).orderByAsc(Stage::getId));
         List<String> stageIds = stages.stream().map(Stage::getId).toList();
@@ -57,7 +62,6 @@ public class ProjectDetailServiceImpl implements ProjectDetailService {
             assignees = taskAssigneeMapper.selectList(
                     Wrappers.<TaskAssignee>lambdaQuery().in(TaskAssignee::getTaskId, taskIds).orderByAsc(TaskAssignee::getPersonId));
         }
-        checkProjectAccess(user, stages, assignees);
         Set<String> personIds = new HashSet<>();
         personIds.add(project.getLeaderId());
         for (Stage stage : stages) {
@@ -122,42 +126,5 @@ public class ProjectDetailServiceImpl implements ProjectDetailService {
         result.setLeader(personMap.get(project.getLeaderId()));
         result.setStages(stageVOList);
         return result;
-    }
-    private void checkProjectAccess(
-            CurrentUser user,
-            List<Stage> stages,
-            List<TaskAssignee> assignees) {
-
-        // 管理员和教师可以查看所有项目
-        if ("admin".equals(user.role()) ||
-                "teacher".equals(user.role())) {
-            return;
-        }
-
-        if (!"student".equals(user.role())) {
-            throw new BusinessException(403, "无权查看该项目");
-        }
-
-        // 学生是某个阶段的负责人
-        for (Stage stage : stages) {
-
-            if (Objects.equals(
-                    user.id(),
-                    stage.getStudentLeaderId())) {
-                return;
-            }
-        }
-
-        // 学生是某个任务的办事人
-        for (TaskAssignee assignee : assignees) {
-
-            if (Objects.equals(
-                    user.id(),
-                    assignee.getPersonId())) {
-                return;
-            }
-        }
-
-        throw new BusinessException(403, "无权查看该项目");
     }
 }

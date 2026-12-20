@@ -16,7 +16,6 @@ import org.example.hw2.service.StageAccessService;
 import org.example.hw2.service.TaskService;
 import org.example.hw2.vo.TaskAssigneeVO;
 import org.example.hw2.vo.TaskVO;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
@@ -30,7 +29,7 @@ public class TaskServiceImpl implements TaskService {
     private final TaskAssigneeMapper taskAssigneeMapper;
     private final PeopleService peopleService;
     private final ObjectMapper objectMapper;
-    private final ObjectProvider<StageAccessService> stageAccessServiceProvider;
+    private final StageAccessService stageAccessService;
     @Override
     @Transactional(rollbackFor = Exception.class)
     public TaskVO createTask(CurrentUser user, String stageId, TaskCreateDTO dto) {
@@ -63,14 +62,7 @@ public class TaskServiceImpl implements TaskService {
         return taskVO;
     }
     private void requireTaskWrite(CurrentUser user, String stageId) {
-        StageAccessService accessService =
-                stageAccessServiceProvider.getIfAvailable();
-
-        if (accessService == null) {
-            throw new BusinessException(500, "阶段权限服务尚未就绪");
-        }
-
-        accessService.requireTaskWrite(user, stageId);
+        stageAccessService.requireTaskWrite(user, stageId);
     }
     private Task requireTask(String taskId) {
         Task task = taskMapper.selectById(taskId);
