@@ -37,15 +37,13 @@ public class ProjectAccessChecker {
 
     // 校验项目状态
     public void requireOpen(Project project) {
-
         if (!"open".equals(project.getStatus())) {
             throw new BusinessException(409, "项目已关闭");
         }
     }
 
     // 完整的项目写权限校验
-    public Project requireWritableProject(
-            CurrentUser user, String projectId) {
+    public Project requireWritableProject(CurrentUser user, String projectId) {
 
         Project project = getProjectForUpdate(projectId);
 

@@ -5,6 +5,7 @@ import org.example.hw2.common.BusinessException;
 import org.example.hw2.common.CurrentUser;
 import org.example.hw2.common.PersonVO;
 import org.example.hw2.dto.StageCreateDTO;
+import org.example.hw2.dto.StageUpdateDTO;
 import org.example.hw2.entity.Project;
 import org.example.hw2.entity.Stage;
 import org.example.hw2.mapper.StageMapper;
@@ -33,53 +34,15 @@ public class StageServiceImpl implements StageService {
         // 项目存在？
         Project project = projectAccessChecker.requireWritableProject(currentUser, projectId);
 
-        // 校验阶段的各个属性
-        if (!(dto.getName() instanceof String name)
-                || name.isBlank()) {
-            throw new BusinessException(400, "阶段名称不能为空且必须是字符串");
-        }
-        String trimmedName = name.strip();
-        if (trimmedName.codePointCount(0, trimmedName.length()) > 30) {
-            throw new BusinessException(400, "阶段名称不能超过30个字符");
-        }
-        if (!(dto.getDescription() instanceof String description)
-                || description.codePointCount(0, description.length()) > 300) {
-            throw new BusinessException(400, "阶段描述格式错误或超过300个字符");
-        }
-
-        // 校验学生负责人信息
-        if (!dto.isLeaderProvided()) {
-            throw new BusinessException(400, "缺少学生负责人字段");
-        }
-
-        PersonVO studentLeader = null;
-
-        // 显式传入null时放行
-        if (dto.getStudentLeaderId() != null) {
-
-            if (!(dto.getStudentLeaderId() instanceof String studentId)
-                    || studentId.isBlank()) {
-                throw new BusinessException(400, "学生负责人ID格式错误");
-            }
-
-            CurrentUser student = userMapper.findCurrentUser(studentId);
-
-            if (student == null || !"student".equals(student.role())) {
-                throw new BusinessException(400, "负责人必须是已存在的学生");
-            }
-
-            studentLeader = new PersonVO(student.id(), student.name());
-        }
-
         // 插入数据库
         Stage stage = new Stage();
+
+        PersonVO studentLeader = verifyAndModify(stage, dto);
+
         stage.setId("stage-" + UUID.randomUUID());
         stage.setProjectId(project.getId());
-        stage.setName(trimmedName);
-        stage.setDescription(description);
         stage.setStatus("open");
         stage.setCreatedBy(currentUser.id());
-        stage.setStudentLeaderId(studentLeader == null ? null : studentLeader.id());
         stageMapper.insert(stage);
 
         // 组装返回
@@ -93,5 +56,81 @@ public class StageServiceImpl implements StageService {
         vo.setTasks(List.of());
 
         return vo;
+    }
+
+    @Override
+    @Transactional
+    public void updateStage(CurrentUser currentUser,
+                            String stageId,
+                            StageUpdateDTO dto) {
+
+        // 查询并锁定阶段
+        Stage stage = stageMapper.selectByIdForUpdate(stageId);
+
+        if (stage == null) {
+            throw new BusinessException(404, "阶段不存在");
+        }
+
+        // 校验权限、状态
+        projectAccessChecker.requireWritableProject(
+                currentUser, stage.getProjectId());
+
+        if (!"open".equals(stage.getStatus())) {
+            throw new BusinessException(409, "阶段已关闭");
+        }
+
+        // 校验并修改
+        verifyAndModify(stage, dto);
+
+        // 更新数据库
+        stageMapper.updateStage(stage);
+    }
+
+    private PersonVO verifyAndModify(Stage stage, StageCreateDTO dto) {
+
+        // 校验阶段名称
+        if (!(dto.getName() instanceof String name) || name.isBlank()) {
+            throw new BusinessException(400, "阶段名称不能为空且必须是字符串");
+        }
+
+        String trimmedName = name.strip();
+        if (trimmedName.codePointCount(0, trimmedName.length()) > 30) {
+            throw new BusinessException(400, "阶段名称不能超过30个字符");
+        }
+
+        // 校验阶段描述
+        if (!(dto.getDescription() instanceof String description)
+                || description.codePointCount(0, description.length()) > 300) {
+            throw new BusinessException(400, "阶段描述格式错误或超过300个字符");
+        }
+
+        // 校验是否提交学生负责人字段
+        if (!dto.isLeaderProvided()) {
+            throw new BusinessException(400, "缺少学生负责人字段");
+        }
+
+        PersonVO studentLeader = null;
+
+        // 校验学生负责人
+        if (dto.getStudentLeaderId() != null) {
+            if (!(dto.getStudentLeaderId() instanceof String studentId)
+                    || studentId.isBlank()) {
+                throw new BusinessException(400, "学生负责人ID格式错误");
+            }
+
+            CurrentUser student = userMapper.findCurrentUser(studentId);
+            if (student == null || !"student".equals(student.role())) {
+                throw new BusinessException(400, "负责人必须是已存在的学生");
+            }
+
+            studentLeader = new PersonVO(student.id(), student.name());
+        }
+
+        // 填充允许编辑的字段
+        stage.setName(trimmedName);
+        stage.setDescription(description);
+        stage.setStudentLeaderId(studentLeader == null ? null : studentLeader.id());
+
+        return studentLeader;
     }
 }
