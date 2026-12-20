@@ -91,7 +91,7 @@ public class StageServiceImpl implements StageService {
         Stage stage = new Stage();
         stage.setId("stage-" + UUID.randomUUID());
         stage.setProjectId(project.getId());
-        stage.setName(name);
+        stage.setName(trimmedName);
         stage.setDescription(description);
         stage.setStatus("open");
         stage.setCreatedBy(currentUser.id());

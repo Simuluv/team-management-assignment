@@ -59,7 +59,7 @@ public class ProjectManageServiceImpl implements ProjectManageService {
 
         Project project = new Project();
         project.setId("project-" + UUID.randomUUID());
-        project.setName(name);
+        project.setName(trimmedName);
         project.setDescription(description);
         project.setLeaderId(leader.id());
         project.setStatus("open");
